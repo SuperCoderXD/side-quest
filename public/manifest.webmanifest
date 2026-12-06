@@ -1,0 +1,10 @@
+{
+  "name": "Side Quest",
+  "short_name": "Side Quest",
+  "description": "Discover the interesting things happening around your city.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF6E5",
+  "theme_color": "#FFF6E5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
