@@ -140,7 +140,7 @@ export default function MapView({ events, selectedId, pulseId, onSelect, onUserP
       if (!list.length) return;
       const c = map.getCenter();
       const dist = (e: SQEvent) => (e.lng - c.lng) ** 2 + (e.lat - c.lat) ** 2;
-      const target = list.reduce((a, b) => (dist(b) > dist(a) ? b : a));
+      const target = (detail?.id ? list.find((e) => e.id === detail.id) : undefined) ?? list.reduce((a, b) => (dist(b) > dist(a) ? b : a));
       tourTargetRef.current = target.id;
       syncMarkers();
       map.flyTo({

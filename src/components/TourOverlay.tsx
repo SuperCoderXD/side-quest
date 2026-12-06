@@ -278,6 +278,18 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     };
   }, [step]);
 
+  /* step 4: fly the map to the pulsing Robot Battle pin (e21) */
+  useEffect(() => {
+    if (step !== 4) return;
+    const t = window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('sq:tour-focus', { detail: { id: 'e21' } }));
+    }, 300);
+    return () => {
+      window.clearTimeout(t);
+      window.dispatchEvent(new CustomEvent('sq:tour-focus', { detail: { id: null } }));
+    };
+  }, [step]);
+
   /* step 6.5: pan to a matching music pin and spotlight it */
   useEffect(() => {
     if (step !== 6.5) return;
