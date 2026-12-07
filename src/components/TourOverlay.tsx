@@ -156,6 +156,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
   const [demoHand, setDemoHand] = useState<HandPos | null>(null);
   const [panned, setPanned] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [settled, setSettled] = useState(true);
 
   const onStepRef = useRef(onStep);
   onStepRef.current = onStep;
@@ -170,6 +171,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     setDemoHand(null);
     setPanned(false);
     setFallback(false);
+    setSettled(step !== 4 && step !== 6.5);
     if (!active) return;
     const needsFallback = step === 4 || step === 6 || step === 6.5 || step === 7 || step === 7.5 || step === 8;
     if (!needsFallback) return;
@@ -278,19 +280,21 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     };
   }, [step]);
 
-  /* step 4: fly the map to the pulsing Robot Battle pin (e21) */
+  /* step 4: fly the map to the pulsing Robot Battle pin (e21), then highlight once settled */
   useEffect(() => {
     if (step !== 4) return;
-    const t = window.setTimeout(() => {
+    const t1 = window.setTimeout(() => {
       window.dispatchEvent(new CustomEvent('sq:tour-focus', { detail: { id: 'e21' } }));
-    }, 300);
+    }, 200);
+    const t2 = window.setTimeout(() => setSettled(true), 2500);
     return () => {
-      window.clearTimeout(t);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       window.dispatchEvent(new CustomEvent('sq:tour-focus', { detail: { id: null } }));
     };
   }, [step]);
 
-  /* step 6.5: pan to a matching music pin and spotlight it */
+  /* step 6.5: pan to a matching music pin and spotlight it once settled */
   useEffect(() => {
     if (step !== 6.5) return;
     const onFocused = (e: Event) => {
@@ -298,9 +302,11 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
       if (id) setPinSel(`.pin-wrap[data-id="${CSS.escape(id)}"]`);
     };
     window.addEventListener('sq:tour-focused', onFocused);
-    const t = window.setTimeout(() => window.dispatchEvent(new CustomEvent('sq:tour-focus')), 700);
+    const t1 = window.setTimeout(() => window.dispatchEvent(new CustomEvent('sq:tour-focus')), 400);
+    const t2 = window.setTimeout(() => setSettled(true), 2700);
     return () => {
-      window.clearTimeout(t);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       window.removeEventListener('sq:tour-focused', onFocused);
       window.dispatchEvent(new CustomEvent('sq:tour-focus', { detail: { id: null } }));
     };
@@ -329,6 +335,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     let t: number | undefined;
     const h = (e: MouseEvent) => {
       if (e.target instanceof Element && e.target.closest(sel)) {
+        setSettled(false); // unhighlight immediately when the user cooperates
         window.clearTimeout(t);
         t = window.setTimeout(() => onStepRef.current(next), delay);
       }
@@ -365,7 +372,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     <div className="tour" role="dialog" aria-modal="false" aria-label="Interactive product tour">
       {cfg.block && <div className="tour__blocker" />}
 
-      {rect && !cfg.noSpotlight ? (
+      {settled && rect && !cfg.noSpotlight ? (
         <div
           className={`tour__spotlight ${cfg.glowMap && isFullScreen ? 'tour__spotlight--map' : ''}`}
           style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12 }}
@@ -376,7 +383,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
         <div className="tour__scrim tour__scrim--strong" />
       ) : null}
 
-      {hand && (
+      {settled && hand && (
         <div
           className={`tour__hand tour__hand--${hand.mode} ${hand.press ? 'tour__hand--press' : ''}`}
           style={{ left: hand.x, top: hand.y }}
