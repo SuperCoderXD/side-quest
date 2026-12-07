@@ -102,18 +102,18 @@ h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.035em;line-heig
 .phone-col{display:flex;justify-content:center}
 .phone{position:relative;height:min(78svh,640px);aspect-ratio:300/560;max-width:100%;border-radius:38px;padding:9px;
   background:var(--card);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transform:rotate(2.5deg);transition:transform .8s}
-.stage[data-step="2"] .phone{transform:rotate(0deg)}
-.stage[data-step="3"] .phone{transform:rotate(-2deg)}
+[data-step="2"] .phone{transform:rotate(0deg)}
+[data-step="3"] .phone{transform:rotate(-2deg)}
 .screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#f1eee3;border:2px solid var(--ink)}
 .minimap{position:absolute;inset:0;width:100%;height:100%;transition:filter .8s,opacity .8s}
-.stage[data-step="0"] .minimap{filter:grayscale(1) blur(4px);opacity:.3}
+[data-step="0"] .minimap{filter:grayscale(1) blur(4px);opacity:.3}
 .pin{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .4s}
-.stage[data-step="0"] .pin{transform:scale(0);opacity:0}
+[data-step="0"] .pin{transform:scale(0);opacity:0}
 .pin.dim{opacity:.28;transform:scale(.72)}
 .pin.hot{animation:throb 1.2s infinite}
 @keyframes throb{50%{transform:scale(1.3)}}
 .feed{position:absolute;inset:0;overflow:hidden;transition:opacity .6s,transform .8s}
-.stage:not([data-step="0"]) .feed{opacity:0;transform:translateY(-14%)}
+[data-step]:not([data-step="0"]) .feed{opacity:0;transform:translateY(-14%)}
 .feed-in{display:flex;flex-direction:column;gap:12px;padding:18px 14px;animation:scrollfeed 14s linear infinite}
 @keyframes scrollfeed{to{transform:translateY(-50%)}}
 .tile{border-radius:16px;background:rgba(26,26,46,.07);padding:12px;display:grid;gap:10px}
@@ -123,24 +123,53 @@ h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.035em;line-heig
 .tile .im{height:92px;border-radius:10px;background:rgba(26,26,46,.1)}
 .tile .ln{height:7px;border-radius:4px;background:rgba(26,26,46,.15);width:80%}
 .chips{position:absolute;left:10px;right:10px;top:12px;display:flex;flex-wrap:wrap;gap:7px;opacity:0;transform:translateY(-12px);transition:.5s}
-.stage[data-step="2"] .chips,.stage[data-step="3"] .chips{opacity:1;transform:none}
+[data-step="2"] .chips,[data-step="3"] .chips{opacity:1;transform:none}
 .chips span{font-family:var(--f-display);font-weight:600;font-size:.7rem;padding:5px 10px;border-radius:999px;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .chips span.you{background:var(--lime)}
 .card{position:absolute;left:10px;right:10px;bottom:10px;border-radius:20px;padding:15px;background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
   transform:translateY(130%);transition:transform .6s cubic-bezier(.2,1,.3,1);display:grid;gap:5px}
-.stage[data-step="3"] .card{transform:none}
+[data-step="3"] .card{transform:none}
 .card small{font-family:var(--f-display);font-weight:600;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card strong{font-family:var(--f-display);font-size:1.2rem;line-height:1.1}
 .card span{font-size:.82rem;color:#33334d}
 .card em{font-style:normal;margin-top:8px;text-align:center;background:var(--pink);color:var(--ink);font-family:var(--f-display);font-weight:700;padding:9px;border-radius:12px;border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:.9rem}
 
 @media(max-width:820px){
-  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:center;gap:14px;padding-top:56px}
-  .copy{min-height:225px}
-  .phone{height:min(44svh,420px)}
+  body{font-size:18px}
+  .veil{background:linear-gradient(180deg,rgba(246,244,232,.82),rgba(246,244,232,.66) 40%,rgba(246,244,232,.66) 70%,rgba(246,244,232,.88))}
+  .lede,.chap p:not(.kicker){font-weight:600;color:var(--ink)}
+  .ready,.marq-label{color:var(--ink)}
+  .stripe{-webkit-text-stroke:3px var(--ink)}
   .dots{display:none}
   h2{margin-bottom:12px}
 }
+/* Phones and narrow windows: no sticky scroll-jacking. Each chapter is a normal block with its own phone, revealed once as it enters view. */
+@media(max-width:820px){
+  #map{height:100lvh}
+  .story{height:auto;padding-block:8px}
+  .stage{position:static;height:auto;display:block;padding:0}
+  /* one chapter = one screen: compact text on top, phone sized by script to fill the rest */
+  .mstep{display:grid;align-content:start;gap:12px;min-height:calc(100svh - 76px - env(safe-area-inset-top,0px));padding-block:16px 22px;border-top:3px solid var(--ink)}
+  .mstep:first-child{border-top:0}
+  .mstep .chap{opacity:1;transform:none;pointer-events:auto;min-height:0}
+  .mstep .kicker{margin-bottom:10px;padding:4px 10px;font-size:.68rem}
+  .mstep h2{font-size:clamp(1.5rem,6.6vw,1.95rem);line-height:1.02;margin-bottom:8px}
+  .mstep .chap p:not(.kicker){font-size:.95rem;line-height:1.42}
+  .mstep .phone-col{padding-bottom:8px}
+  .mstep .phone{height:min(40svh,360px);box-shadow:6px 6px 0 var(--ink);transform:rotate(1.5deg)}
+  .mstep:nth-child(even) .phone{transform:rotate(-1.5deg)}
+  .mstep:not([data-step="0"]) .feed-in{animation:none}
+  .mstep:not(.in) .pin{transform:scale(0);opacity:0}
+  .mstep:not(.in) .card{transform:translateY(130%)}
+  .mstep:not(.in) .chips{opacity:0}
+}
+/* arrows (touch only) */
+.nextnav{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;gap:10px}
+.nextnav button{font-family:var(--f-display);font-weight:700;font-size:1.05rem;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);min-height:48px;padding:0 20px;cursor:pointer;background:var(--lime);display:inline-flex;align-items:center;gap:8px}
+.nextnav button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.nextnav #down{background:var(--pink)}
+.nextnav #down span{display:inline-block;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
 
 /* final */
 .final{position:relative;padding-block:clamp(70px,12vw,150px);text-align:center;overflow:hidden}
@@ -286,6 +315,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 <footer>
   <div class="wrap"><span>Side Quest &middot; Kampala</span><span>In development &middot; 2026</span></div>
 </footer>
+<div class="nextnav" id="nextnav" hidden>
+  <button type="button" id="up" aria-label="Previous chapter" hidden>&uarr;</button>
+  <button type="button" id="down"><b id="dlabel">Next</b> <span aria-hidden="true">&darr;</span></button>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -294,6 +327,8 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
 
 (function(){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mq = window.matchMedia("(max-width: 820px)"), mobile = mq.matches;
+  if(mq.addEventListener) mq.addEventListener("change",function(){location.reload()});
   var INK="#1a1a2e";
   var PIN_COLORS=["#c6ef3a","#ff4fa3","#ff9a3c","#35d6c8","#9b5de5"];
   var GLYPHS=["♪","★","●","▲","✦"];
@@ -392,9 +427,13 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
     for(var k=0;k<24;k++){ pins.push({x:.05+r()*.9,y:.06+r()*.88,ph:r(),c:Math.floor(r()*5)}); }
   }
 
+  var lastW=0;
   function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,1.5);
-    W=window.innerWidth; H=window.innerHeight;
+    /* phone toolbars resize the window while scrolling: ignore height-only changes */
+    if(mobile && lastW && window.innerWidth===lastW) return;
+    lastW=window.innerWidth;
+    dpr=Math.min(window.devicePixelRatio||1,mobile?1.25:1.5);
+    W=window.innerWidth; H=mobile?(cv.clientHeight||window.innerHeight):window.innerHeight;
     cv.width=mask.width=Math.round(W*dpr); cv.height=mask.height=Math.round(H*dpr);
     buildBase();
     draw(performance.now());
@@ -437,7 +476,7 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
 
   function draw(t){
     pointer.sx+=(pointer.x-pointer.sx)*.12; pointer.sy+=(pointer.y-pointer.sy)*.12;
-    var live=blobs.map(function(b){return blobAt(b,t)});
+    var live=(mobile?blobs.slice(0,4):blobs).map(function(b){return blobAt(b,t)});
     if(pointer.x>-900) live.push({x:pointer.sx,y:pointer.sy,r:190});
 
     mctx.setTransform(dpr,0,0,dpr,0,0);
@@ -482,7 +521,8 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
       drawPin(px,py,10,PIN_COLORS[p.c],GLYPHS[p.c],a);
     });
   }
-  function loop(t){draw(t);requestAnimationFrame(loop)}
+  var lastT=0;
+  function loop(t){ if(!mobile||t-lastT>33){lastT=t;draw(t)} requestAnimationFrame(loop) }
 
   window.addEventListener("resize",resize);
   window.addEventListener("pointermove",function(e){
@@ -522,7 +562,59 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
   /* ---------- scroll story ---------- */
   var story=document.getElementById("story"), stage=document.getElementById("stage");
   var chaps=[].slice.call(stage.querySelectorAll(".chap")), dots=[].slice.call(document.querySelectorAll("#dots b"));
+  function buildMobile(){
+    var col=stage.querySelector(".phone-col");
+    var frag=document.createDocumentFragment();
+    chaps.forEach(function(c,i){
+      var blk=document.createElement("div"); blk.className="mstep"; blk.dataset.step=i;
+      blk.appendChild(c);
+      var pc=col.cloneNode(true);
+      [].forEach.call(pc.querySelectorAll("[id]"),function(n){n.removeAttribute("id")});
+      [].forEach.call(pc.querySelectorAll(".pin"),function(p,k){
+        if(i>=2&&p.dataset.m==="0") p.classList.add("dim");
+        if(i>=3&&k===6) p.classList.add("hot");
+      });
+      blk.appendChild(pc); frag.appendChild(blk);
+    });
+    stage.innerHTML=""; stage.removeAttribute("data-step"); stage.appendChild(frag);
+    var blocks=[].slice.call(stage.querySelectorAll(".mstep"));
+    /* size each phone so text + phone fill exactly one screen (svh = stable, ignores the toolbar) */
+    function fitPhones(){
+      var probe=document.createElement("div");
+      probe.style.cssText="position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe); var vh=probe.offsetHeight; document.body.removeChild(probe);
+      var head=document.querySelector(".top").offsetHeight;
+      var sat=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;
+      var room=vh-head-sat;
+      blocks.forEach(function(b){
+        var cs=getComputedStyle(b);
+        var pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0), gap=parseFloat(cs.rowGap)||0;
+        var colPad=14;
+        var avail=room-pad-gap-colPad-b.querySelector(".chap").offsetHeight-3;
+        b.style.minHeight=room+"px";
+        b.querySelector(".phone").style.height=Math.max(220,Math.min(avail,520))+"px";
+      });
+    }
+    fitPhones();
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitPhones);
+    var fitW=window.innerWidth;
+    window.addEventListener("resize",function(){ if(window.innerWidth!==fitW){fitW=window.innerWidth;fitPhones()} });
+    if("IntersectionObserver" in window){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.2,rootMargin:"0px 0px -8% 0px"});
+      blocks.forEach(function(b){io.observe(b)});
+    } else blocks.forEach(function(b){b.classList.add("in")});
+  }
+  if(mobile) buildMobile();
   var cur=-1;
+  var nextnav=document.getElementById("nextnav"), upBtn=document.getElementById("up"), downBtn=document.getElementById("down"), dlabel=document.getElementById("dlabel");
+  function touchMode(){return window.matchMedia("(hover: none) and (pointer: coarse) and (max-width: 900px)").matches}
+  downBtn.addEventListener("click",function(){
+    var target=cur>=3?document.getElementById("join"):chaps[Math.max(0,cur)+1];
+    target.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  });
+  upBtn.addEventListener("click",function(){
+    if(cur>0) chaps[cur-1].scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  });
   function setStep(n){
     if(n===cur) return; cur=n;
     stage.dataset.step=n;
@@ -536,6 +628,8 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
   function onScroll(){
     var max=document.documentElement.scrollHeight-window.innerHeight;
     scrollP=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+    nextnav.hidden=true;
+    if(mobile){ if(reduce) draw(performance.now()); return; }
     var rect=story.getBoundingClientRect();
     var span=rect.height-window.innerHeight;
     var p=span>0?Math.min(1,Math.max(0,-rect.top/span)):0;
@@ -543,6 +637,7 @@ var CONFIG = { demoUrl: "", waitlistEndpoint: "" };
     if(reduce) draw(performance.now());
   }
   window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",onScroll);
   onScroll();
 
   /* ---------- buttons and form ---------- */
