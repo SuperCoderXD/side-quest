@@ -102,12 +102,21 @@ const STEPS: StepConfig[] = [
     nextStep: 7.5,
     hand: 'point',
     advanceOn: '.sheet__bar button[aria-label="Next event"]',
+    advanceDelay: 1100,
   },
   {
     id: 7.5,
+    title: 'Let’s see more 👀',
+    body: 'Opening the full story — who, when, how much, and how to pull up.',
+    noSpotlight: true,
+    nextStep: 7.8,
+  },
+  {
+    id: 7.8,
     title: 'No gatekeeping 📖',
-    body: 'Here’s everything you’ll need to know about the event — scroll and see!',
+    body: 'Scroll through the details — everything you need is right here.',
     selector: '.sheet',
+    noSpotlight: true,
     nextStep: 8,
     hand: 'scroll',
   },
@@ -173,7 +182,7 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     setFallback(false);
     setSettled(step !== 4 && step !== 6.5);
     if (!active) return;
-    const needsFallback = step === 4 || step === 6 || step === 6.5 || step === 7 || step === 7.5 || step === 8;
+    const needsFallback = step === 4 || step === 6 || step === 6.5 || step === 7 || step === 7.8 || step === 8;
     if (!needsFallback) return;
     const t = window.setTimeout(() => setFallback(true), 8000);
     return () => window.clearTimeout(t);
@@ -312,9 +321,39 @@ export default function TourOverlay({ step, onStep, onFinish, onSkip }: TourProp
     };
   }, [step]);
 
-  /* step 7.5: advance when the user scrolls the expanded card near the bottom */
+  /* step 7.5: tiny hand glides to the collapsed card and smoothly expands it */
   useEffect(() => {
     if (step !== 7.5) return;
+    let dead = false;
+    (async () => {
+      await wait(650);
+      if (dead) return;
+      const target = document.querySelector<HTMLElement>('.peek') ?? document.querySelector<HTMLElement>('.sheet__grab button[aria-label="Expand details"]');
+      if (!target) {
+        onStepRef.current(7.8);
+        return;
+      }
+      const r = target.getBoundingClientRect();
+      setDemoHand({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 });
+      await wait(950);
+      if (dead) return;
+      setDemoHand({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5, press: true });
+      await wait(300);
+      target.click();
+      await wait(550);
+      if (dead) return;
+      setDemoHand(null);
+      await wait(700);
+      if (!dead) onStepRef.current(7.8);
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [step]);
+
+  /* step 7.8: advance when the user scrolls the expanded card near the bottom */
+  useEffect(() => {
+    if (step !== 7.8) return;
     const body = document.querySelector<HTMLElement>('.sheet__body');
     if (!body) return;
     const onScroll = () => {

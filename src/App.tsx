@@ -45,8 +45,6 @@ export default function App() {
       setQuery('');
     } else if (tourStep === 7) {
       setSheetState('collapsed');
-    } else if (tourStep === 7.5) {
-      setSheetState('expanded');
     }
   }, [tourStep]);
 
