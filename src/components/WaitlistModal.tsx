@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { addHostApplication, addWaitlistEntry } from '../lib/storage';
 
 interface Props {
   open: boolean;
@@ -17,27 +18,17 @@ export default function WaitlistModal({ open, onClose }: Props) {
 
   if (!open) return null;
 
-  const submitUser = (e: FormEvent) => {
+  const submitUser = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
-    const prev = JSON.parse(localStorage.getItem('sq_waitlist') || '[]');
-    prev.push({ email: email.trim(), social: social.trim(), createdAt: new Date().toISOString() });
-    localStorage.setItem('sq_waitlist', JSON.stringify(prev));
+    await addWaitlistEntry(email, social);
     setUserDone(true);
   };
 
-  const submitHost = (e: FormEvent) => {
+  const submitHost = async (e: FormEvent) => {
     e.preventDefault();
     if (!hostName.trim() || !hostContact.trim() || !hostVenue.trim()) return;
-    const prev = JSON.parse(localStorage.getItem('sq_host_apps') || '[]');
-    prev.push({
-      name: hostName.trim(),
-      contact: hostContact.trim(),
-      venue: hostVenue.trim(),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    });
-    localStorage.setItem('sq_host_apps', JSON.stringify(prev));
+    await addHostApplication(hostName, hostContact, hostVenue);
     setHostDone(true);
   };
 

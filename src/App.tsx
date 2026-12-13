@@ -4,6 +4,7 @@ import FilterPanel from './components/FilterPanel';
 import EventSheet, { type SheetState } from './components/EventSheet';
 import TourOverlay from './components/TourOverlay';
 import WaitlistModal from './components/WaitlistModal';
+import AdminPage from './components/AdminPage';
 import { SAMPLE_EVENTS } from './data/events';
 import { DEFAULT_FILTERS, type Filters } from './types';
 import { activeFilterCount, selectEvents } from './lib/utils';
@@ -21,6 +22,9 @@ function useIsDesktop() {
 }
 
 export default function App() {
+  if (window.location.pathname.startsWith('/admin')) {
+    return <AdminPage />;
+  }
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
