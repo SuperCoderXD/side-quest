@@ -80,7 +80,11 @@ export default function AdminPage() {
 
   const q = search.toLowerCase();
   const filteredWaitlist = waitlist.filter(
-    (w) => w.email.toLowerCase().includes(q) || w.social.toLowerCase().includes(q),
+    (w) =>
+      w.email.toLowerCase().includes(q) ||
+      (w.whatsapp || '').toLowerCase().includes(q) ||
+      (w.instagram || '').toLowerCase().includes(q) ||
+      (w.tiktok || '').toLowerCase().includes(q),
   );
   const filteredHosts = hosts.filter(
     (h) =>
@@ -144,7 +148,10 @@ export default function AdminPage() {
               <thead>
                 <tr>
                   <th>Email</th>
-                  <th>IG / TikTok</th>
+                  <th>WhatsApp</th>
+                  <th>Instagram</th>
+                  <th>TikTok</th>
+                  <th>Prefs</th>
                   <th>Joined</th>
                 </tr>
               </thead>
@@ -152,7 +159,14 @@ export default function AdminPage() {
                 {filteredWaitlist.map((w) => (
                   <tr key={w.id}>
                     <td><strong>{w.email}</strong></td>
-                    <td>{w.social || '—'}</td>
+                    <td>{w.whatsapp || '—'}</td>
+                    <td>{w.instagram || '—'}</td>
+                    <td>{w.tiktok || '—'}</td>
+                    <td>
+                      {[w.newsletter && '📧 Newsletter', w.whatsappGroup && '💬 WA Group']
+                        .filter(Boolean)
+                        .join(', ') || '—'}
+                    </td>
                     <td>{new Date(w.createdAt).toLocaleDateString()}</td>
                   </tr>
                 ))}

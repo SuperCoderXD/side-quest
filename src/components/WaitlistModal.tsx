@@ -8,7 +8,11 @@ interface Props {
 
 export default function WaitlistModal({ open, onClose }: Props) {
   const [email, setEmail] = useState('');
-  const [social, setSocial] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [instagram, setInstagram] = useState('');
+  const [tiktok, setTiktok] = useState('');
+  const [newsletter, setNewsletter] = useState(true);
+  const [whatsappGroup, setWhatsappGroup] = useState(false);
   const [userDone, setUserDone] = useState(false);
 
   const [hostName, setHostName] = useState('');
@@ -21,7 +25,7 @@ export default function WaitlistModal({ open, onClose }: Props) {
   const submitUser = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
-    await addWaitlistEntry(email, social);
+    await addWaitlistEntry({ email, whatsapp, instagram, tiktok, newsletter, whatsappGroup });
     setUserDone(true);
   };
 
@@ -61,11 +65,31 @@ export default function WaitlistModal({ open, onClose }: Props) {
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 <input
-                  type="text"
-                  placeholder="Instagram or TikTok @handle (optional, for VIP DMs)"
-                  value={social}
-                  onChange={(e) => setSocial(e.target.value)}
+                  type="tel"
+                  placeholder="WhatsApp number (optional, e.g. +256 7XX...)"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
                 />
+                <input
+                  type="text"
+                  placeholder="Instagram @handle (optional)"
+                  value={instagram}
+                  onChange={(e) => setInstagram(e.target.value)}
+                />
+                <input
+                  type="text"
+                  placeholder="TikTok @handle (optional)"
+                  value={tiktok}
+                  onChange={(e) => setTiktok(e.target.value)}
+                />
+                <label className="waitlist__check">
+                  <input type="checkbox" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
+                  <span>Send me weekly Kampala newsletters</span>
+                </label>
+                <label className="waitlist__check">
+                  <input type="checkbox" checked={whatsappGroup} onChange={(e) => setWhatsappGroup(e.target.checked)} />
+                  <span>Add me to Side Quest WhatsApp groups</span>
+                </label>
                 <button type="submit" className="btn btn--primary">
                   Join the Waitlist
                 </button>

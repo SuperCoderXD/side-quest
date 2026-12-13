@@ -1,7 +1,11 @@
 export interface WaitlistEntry {
   id: string;
   email: string;
-  social: string;
+  whatsapp: string;
+  instagram: string;
+  tiktok: string;
+  newsletter: boolean;
+  whatsappGroup: boolean;
   createdAt: string;
 }
 
@@ -29,11 +33,22 @@ function sbHeaders() {
   };
 }
 
-export async function addWaitlistEntry(email: string, social: string): Promise<void> {
+export async function addWaitlistEntry(data: {
+  email: string;
+  whatsapp: string;
+  instagram: string;
+  tiktok: string;
+  newsletter: boolean;
+  whatsappGroup: boolean;
+}): Promise<void> {
   const entry: WaitlistEntry = {
     id: crypto.randomUUID(),
-    email: email.trim(),
-    social: social.trim(),
+    email: data.email.trim(),
+    whatsapp: data.whatsapp.trim(),
+    instagram: data.instagram.trim(),
+    tiktok: data.tiktok.trim(),
+    newsletter: data.newsletter,
+    whatsappGroup: data.whatsappGroup,
     createdAt: new Date().toISOString(),
   };
 
@@ -41,7 +56,14 @@ export async function addWaitlistEntry(email: string, social: string): Promise<v
     const res = await fetch(`${SB_URL}/rest/v1/waitlist`, {
       method: 'POST',
       headers: sbHeaders(),
-      body: JSON.stringify({ email: entry.email, social: entry.social }),
+      body: JSON.stringify({
+        email: entry.email,
+        whatsapp: entry.whatsapp,
+        instagram: entry.instagram,
+        tiktok: entry.tiktok,
+        newsletter: entry.newsletter,
+        whatsapp_group: entry.whatsappGroup,
+      }),
     });
     if (res.ok) return;
   }
@@ -59,12 +81,27 @@ export async function getWaitlistEntries(): Promise<WaitlistEntry[]> {
       });
       if (res.ok) {
         const rows = await res.json();
-        return rows.map((r: { id: string; email: string; social?: string; created_at: string }) => ({
-          id: r.id,
-          email: r.email,
-          social: r.social || '',
-          createdAt: r.created_at,
-        }));
+        return rows.map(
+          (r: {
+            id: string;
+            email: string;
+            whatsapp?: string;
+            instagram?: string;
+            tiktok?: string;
+            newsletter?: boolean;
+            whatsapp_group?: boolean;
+            created_at: string;
+          }) => ({
+            id: r.id,
+            email: r.email,
+            whatsapp: r.whatsapp || '',
+            instagram: r.instagram || '',
+            tiktok: r.tiktok || '',
+            newsletter: Boolean(r.newsletter),
+            whatsappGroup: Boolean(r.whatsapp_group),
+            createdAt: r.created_at,
+          }),
+        );
       }
     } catch {
       // fall back to localStorage

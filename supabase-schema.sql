@@ -3,7 +3,11 @@
 create table if not exists waitlist (
   id uuid primary key default gen_random_uuid(),
   email text not null,
-  social text default '',
+  whatsapp text default '',
+  instagram text default '',
+  tiktok text default '',
+  newsletter boolean default false,
+  whatsapp_group boolean default false,
   created_at timestamptz default now()
 );
 

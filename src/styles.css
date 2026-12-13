@@ -372,6 +372,12 @@ body.tour-reveal .pin-wrap:nth-of-type(5n) { animation-delay: 1s; }
 .waitlist__form input {
   height: 42px; padding: 0 12px; border: var(--line); border-radius: 12px; background: #fff; font-size: 14px;
 }
+.waitlist__check {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.waitlist__check input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: var(--ink); flex: none;
+}
 .waitlist__success {
   display: flex; flex-direction: column; gap: 4px; padding: 12px;
   background: var(--lime); border: var(--line); border-radius: 14px; font-size: 14px;
